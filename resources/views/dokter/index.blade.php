@@ -3,19 +3,21 @@
 @section('title', 'Data Dokter')
 
 @section('content')
-    <h1>Data Dokter</h1>
+<div class="container">
+    <h1 class="mb-1">Data Dokter</h1>
+    <p class="text-muted">Jumlah dokter: {{ $doctors->count() }}</p>
 
     @if (session('success'))
-        <p style="color:green">{{ session('success') }}</p>
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
     @endif
 
-    <p>Jumlah dokter: {{ $doctors->count() }}</p>
+    <a href="{{ route('dokter.create') }}" class="btn btn-primary mb-3">+ Tambah Dokter</a>
 
-    <p><a href="{{ route('dokter.create') }}">+ Tambah Dokter</a></p>
-
-    <div style="overflow-x: auto;">
-        <table border="1" cellpadding="8">
-            <thead>
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-success">
                 <tr>
                     <th>No.</th>
                     <th>Kode Dokter</th>
@@ -38,26 +40,30 @@
                         <td>{{ $doctor->phone ?? '-' }}</td>
                         <td>
                             @if ($doctor->is_active)
-                                Aktif
+                                <span class="badge text-bg-success">Aktif</span>
                             @else
-                                Tidak Aktif
+                                <span class="badge text-bg-secondary">Tidak Aktif</span>
                             @endif
                         </td>
                         <td>
-                            <a href="{{ route('dokter.edit', $doctor) }}">Edit</a>
-                            <form action="{{ route('dokter.destroy', $doctor) }}" method="POST" style="display:inline">
+                            <a href="{{ route('dokter.edit', $doctor) }}" class="btn btn-warning btn-sm">Edit</a>
+
+                            <form action="{{ route('dokter.destroy', $doctor) }}"
+                                  method="POST" class="d-inline"
+                                  onsubmit="return confirm('Hapus dokter ini?')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" onclick="return confirm('Hapus dokter ini?')">Hapus</button>
+                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
                             </form>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8">Belum ada data dokter.</td>
+                        <td colspan="8" class="text-center">Belum ada data dokter.</td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
+</div>
 @endsection

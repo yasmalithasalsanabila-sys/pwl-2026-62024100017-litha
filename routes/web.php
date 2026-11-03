@@ -6,6 +6,10 @@ use App\Http\Controllers\PatientController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\PoliController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\RegistrationController;
+
+Route::get('/pendaftaran', [RegistrationController::class, 'index'])
+    ->name('pendaftaran.index');
 
 Route::get('/', function () {
     return view('welcome');

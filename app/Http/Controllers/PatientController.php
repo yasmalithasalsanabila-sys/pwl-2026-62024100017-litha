@@ -6,11 +6,25 @@ use App\Models\Patient;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-class PatientController extends Controller
+class PasienController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $patients = Patient::all();
+        $sorts = ['name', 'medical_record_number', 'birth_date'];
+        $sort = in_array($request->sort, $sorts) ? $request->sort : 'name';
+        $direction = $request->direction === 'desc' ? 'desc' : 'asc';
+
+        $patients = Patient::query()
+            ->when($request->search, function ($q, $search) {
+                $q->where(function ($w) use ($search) {
+                    $w->where('name', 'like', "%{$search}%")
+                      ->orWhere('medical_record_number', 'like', "%{$search}%");
+                });
+            })
+            ->when($request->gender, fn ($q, $gender) => $q->where('gender', $gender))
+            ->orderBy($sort, $direction)
+            ->paginate(10)
+            ->withQueryString();
 
         return view('pasien.index', compact('patients'));
     }
@@ -23,58 +37,52 @@ class PatientController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'medical_record_number' => 'required|unique:patients,medical_record_number',
-            'name'       => 'required|max:255',
-            'gender'     => 'required|in:L,P',
-            'birth_date' => 'required|date',
-            'address'    => 'nullable|string',
-            'phone'      => 'nullable|max:20',
+            'medical_record_number' => ['required', 'string', 'max:20', 'unique:patients,medical_record_number'],
+            'name'                  => ['required', 'string', 'max:100'],
+            'gender'                => ['required', Rule::in(['L', 'P'])],
+            'birth_date'            => ['required', 'date'],
+            'address'               => ['nullable', 'string'],
+            'phone'                 => ['nullable', 'string', 'max:20'],
         ]);
 
         Patient::create($validated);
 
-        return redirect()
-            ->route('pasien.index')
+        return redirect()->route('pasien.index')
             ->with('success', 'Data pasien berhasil ditambahkan.');
     }
 
-    public function show(Patient $pasien)
+    public function edit($id)
     {
-        return redirect()->route('pasien.edit', $pasien);
-    }
+        $pasien = Patient::findOrFail($id);
 
-    public function edit(Patient $pasien)
-    {
         return view('pasien.edit', compact('pasien'));
     }
 
-    public function update(Request $request, Patient $pasien)
+    public function update(Request $request, $id)
     {
+        $pasien = Patient::findOrFail($id);
+
         $validated = $request->validate([
-            'medical_record_number' => [
-                'required',
-                Rule::unique('patients', 'medical_record_number')->ignore($pasien->id),
-            ],
-            'name'       => 'required|max:255',
-            'gender'     => 'required|in:L,P',
-            'birth_date' => 'required|date',
-            'address'    => 'nullable|string',
-            'phone'      => 'nullable|max:20',
+            'medical_record_number' => ['required', 'string', 'max:20',
+                Rule::unique('patients', 'medical_record_number')->ignore($pasien->id)],
+            'name'                  => ['required', 'string', 'max:100'],
+            'gender'                => ['required', Rule::in(['L', 'P'])],
+            'birth_date'            => ['required', 'date'],
+            'address'               => ['nullable', 'string'],
+            'phone'                 => ['nullable', 'string', 'max:20'],
         ]);
 
         $pasien->update($validated);
 
-        return redirect()
-            ->route('pasien.index')
+        return redirect()->route('pasien.index')
             ->with('success', 'Data pasien berhasil diperbarui.');
     }
 
-    public function destroy(Patient $pasien)
+    public function destroy($id)
     {
-        $pasien->delete();
+        Patient::findOrFail($id)->delete();
 
-        return redirect()
-            ->route('pasien.index')
+        return redirect()->route('pasien.index')
             ->with('success', 'Data pasien berhasil dihapus.');
     }
 }

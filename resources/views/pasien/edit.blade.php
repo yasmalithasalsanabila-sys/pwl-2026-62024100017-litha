@@ -3,76 +3,78 @@
 @section('title', 'Edit Pasien')
 
 @section('content')
-    <h1>Edit Pasien</h1>
+<div class="container">
+    <h1 class="mb-3">Edit Pasien</h1>
 
-    @if ($errors->any())
-        <div style="background:#f8d7da; padding:10px; margin-bottom:10px;">
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <form action="{{ route('pasien.update', $pasien->id) }}" method="POST">
+    <form action="{{ route('pasien.update', $pasien->id) }}" method="POST" class="card card-body">
         @csrf
         @method('PUT')
 
-        <p>
-            <label>No. Rekam Medis</label><br>
-            <input type="text" name="medical_record_number"
+        <div class="mb-3">
+            <label for="medical_record_number" class="form-label">No. Rekam Medis</label>
+            <input type="text" name="medical_record_number" id="medical_record_number"
+                   class="form-control @error('medical_record_number') is-invalid @enderror"
                    value="{{ old('medical_record_number', $pasien->medical_record_number) }}">
             @error('medical_record_number')
-                <div style="color:red;">{{ $message }}</div>
+                <div class="invalid-feedback">{{ $message }}</div>
             @enderror
-        </p>
+        </div>
 
-        <p>
-            <label>Nama</label><br>
-            <input type="text" name="name" value="{{ old('name', $pasien->name) }}">
+        <div class="mb-3">
+            <label for="name" class="form-label">Nama</label>
+            <input type="text" name="name" id="name"
+                   class="form-control @error('name') is-invalid @enderror"
+                   value="{{ old('name', $pasien->name) }}">
             @error('name')
-                <div style="color:red;">{{ $message }}</div>
+                <div class="invalid-feedback">{{ $message }}</div>
             @enderror
-        </p>
+        </div>
 
-        <p>
-            <label>Jenis Kelamin</label><br>
-            <select name="gender">
-                <option value="L" {{ old('gender', $pasien->gender) == 'L' ? 'selected' : '' }}>Laki-laki</option>
-                <option value="P" {{ old('gender', $pasien->gender) == 'P' ? 'selected' : '' }}>Perempuan</option>
+        <div class="mb-3">
+            <label for="gender" class="form-label">Jenis Kelamin</label>
+            <select name="gender" id="gender"
+                    class="form-select @error('gender') is-invalid @enderror">
+                <option value="L" @selected(old('gender', $pasien->gender) == 'L')>Laki-laki</option>
+                <option value="P" @selected(old('gender', $pasien->gender) == 'P')>Perempuan</option>
             </select>
             @error('gender')
-                <div style="color:red;">{{ $message }}</div>
+                <div class="invalid-feedback">{{ $message }}</div>
             @enderror
-        </p>
+        </div>
 
-        <p>
-            <label>Tanggal Lahir</label><br>
-            <input type="date" name="birth_date"
+        <div class="mb-3">
+            <label for="birth_date" class="form-label">Tanggal Lahir</label>
+            <input type="date" name="birth_date" id="birth_date"
+                   class="form-control @error('birth_date') is-invalid @enderror"
                    value="{{ old('birth_date', $pasien->birth_date) }}">
             @error('birth_date')
-                <div style="color:red;">{{ $message }}</div>
+                <div class="invalid-feedback">{{ $message }}</div>
             @enderror
-        </p>
+        </div>
 
-        <p>
-            <label>Alamat</label><br>
-            <textarea name="address">{{ old('address', $pasien->address) }}</textarea>
+        <div class="mb-3">
+            <label for="address" class="form-label">Alamat</label>
+            <textarea name="address" id="address" rows="3"
+                      class="form-control @error('address') is-invalid @enderror">{{ old('address', $pasien->address) }}</textarea>
             @error('address')
-                <div style="color:red;">{{ $message }}</div>
+                <div class="invalid-feedback">{{ $message }}</div>
             @enderror
-        </p>
+        </div>
 
-        <p>
-            <label>Telepon</label><br>
-            <input type="text" name="phone" value="{{ old('phone', $pasien->phone) }}">
+        <div class="mb-3">
+            <label for="phone" class="form-label">Telepon</label>
+            <input type="text" name="phone" id="phone"
+                   class="form-control @error('phone') is-invalid @enderror"
+                   value="{{ old('phone', $pasien->phone) }}">
             @error('phone')
-                <div style="color:red;">{{ $message }}</div>
+                <div class="invalid-feedback">{{ $message }}</div>
             @enderror
-        </p>
+        </div>
 
-        <button type="submit">Update</button>
-        <a href="{{ route('pasien.index') }}">Batal</a>
+        <div>
+            <button type="submit" class="btn btn-primary">Update</button>
+            <a href="{{ route('pasien.index') }}" class="btn btn-outline-secondary">Batal</a>
+        </div>
     </form>
+</div>
 @endsection

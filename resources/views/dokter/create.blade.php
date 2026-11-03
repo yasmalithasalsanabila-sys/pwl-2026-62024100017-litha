@@ -3,38 +3,56 @@
 @section('title', 'Tambah Dokter')
 
 @section('content')
-    <h1>Tambah Dokter</h1>
+<div class="container">
+    <h1 class="mb-3">Tambah Dokter</h1>
 
-    <form action="{{ route('dokter.store') }}" method="POST">
+    <form action="{{ route('dokter.store') }}" method="POST" class="card card-body">
         @csrf
 
-        <p>
-            <label for="doctor_code">Kode Dokter</label><br>
-            <input type="text" name="doctor_code" id="doctor_code" value="{{ old('doctor_code') }}">
-            @error('doctor_code') <br><small style="color:red">{{ $message }}</small> @enderror
-        </p>
+        <div class="mb-3">
+            <label for="doctor_code" class="form-label">Kode Dokter</label>
+            <input type="text" name="doctor_code" id="doctor_code"
+                   class="form-control @error('doctor_code') is-invalid @enderror"
+                   value="{{ old('doctor_code') }}">
+            @error('doctor_code')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
 
-        <p>
-            <label for="name">Nama</label><br>
-            <input type="text" name="name" id="name" value="{{ old('name') }}">
-            @error('name') <br><small style="color:red">{{ $message }}</small> @enderror
-        </p>
+        <div class="mb-3">
+            <label for="name" class="form-label">Nama</label>
+            <input type="text" name="name" id="name"
+                   class="form-control @error('name') is-invalid @enderror"
+                   value="{{ old('name') }}">
+            @error('name')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
 
-        <p>
-            <label for="specialization">Spesialisasi</label><br>
-            <input type="text" name="specialization" id="specialization" value="{{ old('specialization') }}">
-            @error('specialization') <br><small style="color:red">{{ $message }}</small> @enderror
-        </p>
+        <div class="mb-3">
+            <label for="specialization" class="form-label">Spesialisasi</label>
+            <input type="text" name="specialization" id="specialization"
+                   class="form-control @error('specialization') is-invalid @enderror"
+                   value="{{ old('specialization') }}">
+            @error('specialization')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
 
-        <p>
-            <label for="phone">Telepon</label><br>
-            <input type="text" name="phone" id="phone" value="{{ old('phone') }}">
-            @error('phone') <br><small style="color:red">{{ $message }}</small> @enderror
-        </p>
+        <div class="mb-3">
+            <label for="phone" class="form-label">Telepon</label>
+            <input type="text" name="phone" id="phone"
+                   class="form-control @error('phone') is-invalid @enderror"
+                   value="{{ old('phone') }}">
+            @error('phone')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
 
-        <p>
-            <label for="poli_id">Poli</label><br>
-            <select name="poli_id" id="poli_id">
+        <div class="mb-3">
+            <label for="poli_id" class="form-label">Poli</label>
+            <select name="poli_id" id="poli_id"
+                    class="form-select @error('poli_id') is-invalid @enderror">
                 <option value="">-- Pilih Poli --</option>
                 @foreach ($polis as $poli)
                     <option value="{{ $poli->id }}" @selected(old('poli_id') == $poli->id)>
@@ -42,10 +60,15 @@
                     </option>
                 @endforeach
             </select>
-            @error('poli_id') <br><small style="color:red">{{ $message }}</small> @enderror
-        </p>
+            @error('poli_id')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
 
-        <button type="submit">Simpan</button>
-        <a href="{{ route('dokter.index') }}">Batal</a>
+        <div>
+            <button type="submit" class="btn btn-primary">Simpan</button>
+            <a href="{{ route('dokter.index') }}" class="btn btn-outline-secondary">Batal</a>
+        </div>
     </form>
+</div>
 @endsection

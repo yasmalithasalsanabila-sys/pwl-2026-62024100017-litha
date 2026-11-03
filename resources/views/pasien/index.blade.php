@@ -3,18 +3,19 @@
 @section('title', 'Data Pasien')
 
 @section('content')
-    <h1>Data Pasien</h1>
+<div class="container">
+    <h1 class="mb-3">Data Pasien</h1>
 
     @if (session('success'))
-        <div style="background:#d1e7dd; padding:10px; margin-bottom:10px;">
+        <div class="alert alert-success">
             {{ session('success') }}
         </div>
     @endif
 
-    <p><a href="{{ route('pasien.create') }}">+ Tambah Pasien</a></p>
+    <a href="{{ route('pasien.create') }}" class="btn btn-primary mb-3">+ Tambah Pasien</a>
 
-    <table border="1" cellpadding="8">
-        <thead>
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-success">
             <tr>
                 <th>No.</th>
                 <th>Nomor RM</th>
@@ -31,24 +32,23 @@
                     <td>{{ $patient->name }}</td>
                     <td>{{ $patient->address ?? '-' }}</td>
                     <td>
-                        <a href="{{ route('pasien.edit', $patient->id) }}">Edit</a>
+                        <a href="{{ route('pasien.edit', $patient->id) }}" class="btn btn-warning btn-sm">Edit</a>
 
                         <form action="{{ route('pasien.destroy', $patient->id) }}"
-                              method="POST" style="display:inline;">
+                              method="POST" class="d-inline"
+                              onsubmit="return confirm('Yakin hapus pasien ini?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit"
-                                    onclick="return confirm('Hapus data pasien?')">
-                                Hapus
-                            </button>
+                            <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
                         </form>
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5">Belum ada data pasien.</td>
+                    <td colspan="5" class="text-center">Belum ada data pasien.</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
+</div>
 @endsection

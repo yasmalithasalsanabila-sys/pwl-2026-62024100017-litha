@@ -3,57 +3,57 @@
 @section('title', 'Tambah Poli')
 
 @section('content')
-    <h1>Tambah Poli</h1>
+<div class="container">
+    <h1 class="mb-3">Tambah Poli</h1>
 
-    @if ($errors->any())
-        <div style="background:#f8d7da; padding:10px; margin-bottom:10px;">
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <form action="{{ route('poli.store') }}" method="POST">
+    <form action="{{ route('poli.store') }}" method="POST" class="card card-body">
         @csrf
 
-        <p>
-            <label>Kode</label><br>
-            <input type="text" name="code" value="{{ old('code') }}">
+        <div class="mb-3">
+            <label for="code" class="form-label">Kode</label>
+            <input type="text" name="code" id="code"
+                   class="form-control @error('code') is-invalid @enderror"
+                   value="{{ old('code') }}">
             @error('code')
-                <div style="color:red;">{{ $message }}</div>
+                <div class="invalid-feedback">{{ $message }}</div>
             @enderror
-        </p>
+        </div>
 
-        <p>
-            <label>Nama</label><br>
-            <input type="text" name="name" value="{{ old('name') }}">
+        <div class="mb-3">
+            <label for="name" class="form-label">Nama</label>
+            <input type="text" name="name" id="name"
+                   class="form-control @error('name') is-invalid @enderror"
+                   value="{{ old('name') }}">
             @error('name')
-                <div style="color:red;">{{ $message }}</div>
+                <div class="invalid-feedback">{{ $message }}</div>
             @enderror
-        </p>
+        </div>
 
-        <p>
-            <label>Deskripsi</label><br>
-            <textarea name="description">{{ old('description') }}</textarea>
+        <div class="mb-3">
+            <label for="description" class="form-label">Deskripsi</label>
+            <textarea name="description" id="description" rows="3"
+                      class="form-control @error('description') is-invalid @enderror">{{ old('description') }}</textarea>
             @error('description')
-                <div style="color:red;">{{ $message }}</div>
+                <div class="invalid-feedback">{{ $message }}</div>
             @enderror
-        </p>
+        </div>
 
-        <p>
-            <label>Status</label><br>
-            <select name="is_active">
-                <option value="1" {{ (string) old('is_active', '1') === '1' ? 'selected' : '' }}>Aktif</option>
-                <option value="0" {{ (string) old('is_active', '1') === '0' ? 'selected' : '' }}>Nonaktif</option>
+        <div class="mb-3">
+            <label for="is_active" class="form-label">Status</label>
+            <select name="is_active" id="is_active"
+                    class="form-select @error('is_active') is-invalid @enderror">
+                <option value="1" @selected((string) old('is_active', '1') === '1')>Aktif</option>
+                <option value="0" @selected((string) old('is_active', '1') === '0')>Nonaktif</option>
             </select>
             @error('is_active')
-                <div style="color:red;">{{ $message }}</div>
+                <div class="invalid-feedback">{{ $message }}</div>
             @enderror
-        </p>
+        </div>
 
-        <button type="submit">Simpan</button>
-        <a href="{{ route('poli.index') }}">Batal</a>
+        <div>
+            <button type="submit" class="btn btn-primary">Simpan</button>
+            <a href="{{ route('poli.index') }}" class="btn btn-outline-secondary">Batal</a>
+        </div>
     </form>
+</div>
 @endsection
