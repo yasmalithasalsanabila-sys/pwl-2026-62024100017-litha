@@ -1,27 +1,50 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Patient;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
-class PasienController extends Controller
+class PatientController extends Controller
 {
+    /**
+     * Menampilkan daftar pasien dengan pencarian,
+     * filter, sorting, dan pagination.
+     */
     public function index(Request $request)
     {
-        $sorts = ['name', 'medical_record_number', 'birth_date'];
-        $sort = in_array($request->sort, $sorts) ? $request->sort : 'name';
-        $direction = $request->direction === 'desc' ? 'desc' : 'asc';
+        $query = Patient::query();
 
-        $patients = Patient::query()
-            ->when($request->search, function ($q, $search) {
-                $q->where(function ($w) use ($search) {
-                    $w->where('name', 'like', "%{$search}%")
-                      ->orWhere('medical_record_number', 'like', "%{$search}%");
-                });
-            })
-            ->when($request->gender, fn ($q, $gender) => $q->where('gender', $gender))
+        // Pencarian berdasarkan nama atau nomor rekam medis
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere(
+                        'medical_record_number',
+                        'like',
+                        "%{$search}%"
+                    );
+            });
+        }
+
+        // Filter berdasarkan jenis kelamin
+        if (in_array($request->gender, ['L', 'P'], true)) {
+            $query->where('gender', $request->gender);
+        }
+
+        // Sorting
+        $allowedSorts = ['name', 'created_at'];
+
+        $sort = in_array($request->sort, $allowedSorts, true)
+            ? $request->sort
+            : 'name';
+
+        $direction = $request->direction === 'desc'
+            ? 'desc'
+            : 'asc';
+
+        $patients = $query
             ->orderBy($sort, $direction)
             ->paginate(10)
             ->withQueryString();
@@ -29,60 +52,81 @@ class PasienController extends Controller
         return view('pasien.index', compact('patients'));
     }
 
+    /**
+     * Menampilkan form tambah pasien.
+     */
     public function create()
     {
         return view('pasien.create');
     }
 
+    /**
+     * Menyimpan data pasien baru.
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'medical_record_number' => ['required', 'string', 'max:20', 'unique:patients,medical_record_number'],
-            'name'                  => ['required', 'string', 'max:100'],
-            'gender'                => ['required', Rule::in(['L', 'P'])],
-            'birth_date'            => ['required', 'date'],
-            'address'               => ['nullable', 'string'],
-            'phone'                 => ['nullable', 'string', 'max:20'],
+            'medical_record_number' => 'required|string|max:50|unique:patients,medical_record_number',
+            'name' => 'required|string|max:255',
+            'gender' => 'required|in:L,P',
+            'birth_date' => 'required|date',
+            'address' => 'nullable|string',
+            'phone' => 'nullable|string|max:20',
         ]);
 
         Patient::create($validated);
 
-        return redirect()->route('pasien.index')
+        return redirect()
+            ->route('pasien.index')
             ->with('success', 'Data pasien berhasil ditambahkan.');
     }
 
-    public function edit($id)
+    /**
+     * Menampilkan detail pasien.
+     */
+    public function show(Patient $pasien)
     {
-        $pasien = Patient::findOrFail($id);
+        return redirect()->route('pasien.edit', $pasien->id);
+    }
 
+    /**
+     * Menampilkan form edit pasien.
+     */
+    public function edit(Patient $pasien)
+    {
         return view('pasien.edit', compact('pasien'));
     }
 
-    public function update(Request $request, $id)
+    /**
+     * Memperbarui data pasien.
+     */
+    public function update(Request $request, Patient $pasien)
     {
-        $pasien = Patient::findOrFail($id);
-
         $validated = $request->validate([
-            'medical_record_number' => ['required', 'string', 'max:20',
-                Rule::unique('patients', 'medical_record_number')->ignore($pasien->id)],
-            'name'                  => ['required', 'string', 'max:100'],
-            'gender'                => ['required', Rule::in(['L', 'P'])],
-            'birth_date'            => ['required', 'date'],
-            'address'               => ['nullable', 'string'],
-            'phone'                 => ['nullable', 'string', 'max:20'],
+            'medical_record_number' => 'required|string|max:50|unique:patients,medical_record_number,' . $pasien->id,
+            'name' => 'required|string|max:255',
+            'gender' => 'required|in:L,P',
+            'birth_date' => 'required|date',
+            'address' => 'nullable|string',
+            'phone' => 'nullable|string|max:20',
         ]);
 
         $pasien->update($validated);
 
-        return redirect()->route('pasien.index')
+        return redirect()
+            ->route('pasien.index')
             ->with('success', 'Data pasien berhasil diperbarui.');
     }
 
-    public function destroy($id)
+    /**
+     * Menghapus data pasien.
+     */
+    public function destroy(Patient $pasien)
     {
-        Patient::findOrFail($id)->delete();
+        $pasien->delete();
 
-        return redirect()->route('pasien.index')
+        return redirect()
+            ->route('pasien.index')
             ->with('success', 'Data pasien berhasil dihapus.');
     }
 }
