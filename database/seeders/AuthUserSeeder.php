@@ -15,14 +15,25 @@ class AuthUserSeeder extends Seeder
             [
                 'name' => 'Admin Klinik',
                 'password' => Hash::make('admin12345'),
+                'role' => 'admin',
             ]
         );
 
         User::updateOrCreate(
             ['email' => 'petugas@klinik.test'],
             [
-                'name' => 'Petugas Klinik',
+                'name' => 'Petugas Pendaftaran',
                 'password' => Hash::make('petugas12345'),
+                'role' => 'registration',
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'dokter@klinik.test'],
+            [
+                'name' => 'Dokter Klinik',
+                'password' => Hash::make('dokter12345'),
+                'role' => 'doctor',
             ]
         );
     }
