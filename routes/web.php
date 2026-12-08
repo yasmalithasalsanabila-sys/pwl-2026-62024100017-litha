@@ -30,19 +30,41 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
-    // JADWAL DAPAT DILIHAT SEMUA ROLE
+    // JADWAL
     Route::get('/jadwal', [ScheduleController::class, 'index'])
         ->name('jadwal.index');
 
     Route::get('/jadwal/{hari}', [ScheduleController::class, 'show']);
 
-    // ADMIN DAN PETUGAS PENDAFTARAN
+    // PASIEN: ADMIN DAN PETUGAS
     Route::middleware('role:admin,registration')->group(function () {
 
         Route::resource('pasien', PatientController::class);
 
-        Route::get('/pendaftaran', [RegistrationController::class, 'index'])
-            ->name('pendaftaran.index');
+        // Membuat pendaftaran
+        Route::get('/pendaftaran/create', [RegistrationController::class, 'create'])
+            ->name('pendaftaran.create');
+
+        Route::post('/pendaftaran', [RegistrationController::class, 'store'])
+            ->name('pendaftaran.store');
+    });
+
+    // DAFTAR PENDAFTARAN DAPAT DILIHAT ADMIN,
+    // PETUGAS, DAN DOKTER
+    Route::get('/pendaftaran', [RegistrationController::class, 'index'])
+        ->middleware('role:admin,registration,doctor')
+        ->name('pendaftaran.index');
+
+    // AKSI PEMERIKSAAN: KHUSUS DOKTER
+    Route::middleware('role:doctor')->group(function () {
+
+        Route::patch('/pendaftaran/{registration}/mulai',
+            [RegistrationController::class, 'start'])
+            ->name('pendaftaran.start');
+
+        Route::patch('/pendaftaran/{registration}/selesai',
+            [RegistrationController::class, 'complete'])
+            ->name('pendaftaran.complete');
     });
 
     // KHUSUS ADMIN

@@ -22,57 +22,60 @@
 
         <ul class="sidebar-menu">
 
-            {{-- SEMUA ROLE --}}
-            <li>
-                <a href="{{ route('dashboard') }}"
-                   class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                    <i class="bi bi-speedometer2"></i> Dashboard
-                </a>
-            </li>
+    {{-- SEMUA ROLE --}}
+    <li>
+        <a href="{{ route('dashboard') }}"
+           class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+    </li>
 
-            {{-- ADMIN DAN PETUGAS PENDAFTARAN --}}
-            @if(in_array(auth()->user()->role, ['admin', 'registration']))
-                <li>
-                    <a href="{{ route('pasien.index') }}"
-                       class="{{ request()->routeIs('pasien.*') ? 'active' : '' }}">
-                        <i class="bi bi-people"></i> Data Pasien
-                    </a>
-                </li>
+    {{-- ADMIN DAN PETUGAS --}}
+    @if(in_array(auth()->user()->role, ['admin', 'registration']))
+        <li>
+            <a href="{{ route('pasien.index') }}"
+               class="{{ request()->routeIs('pasien.*') ? 'active' : '' }}">
+                <i class="bi bi-people"></i> Data Pasien
+            </a>
+        </li>
+    @endif
 
-                <li>
-                    <a href="{{ route('pendaftaran.index') }}"
-                       class="{{ request()->routeIs('pendaftaran.*') ? 'active' : '' }}">
-                        <i class="bi bi-clipboard-check"></i> Pendaftaran
-                    </a>
-                </li>
-            @endif
+    {{-- ADMIN, PETUGAS, DAN DOKTER --}}
+    @if(in_array(auth()->user()->role, ['admin', 'registration', 'doctor']))
+        <li>
+            <a href="{{ route('pendaftaran.index') }}"
+               class="{{ request()->routeIs('pendaftaran.*') ? 'active' : '' }}">
+                <i class="bi bi-clipboard-check"></i> Pendaftaran
+            </a>
+        </li>
+    @endif
 
-            {{-- KHUSUS ADMIN --}}
-            @if(auth()->user()->role === 'admin')
-                <li>
-                    <a href="{{ route('dokter.index') }}"
-                       class="{{ request()->routeIs('dokter.*') ? 'active' : '' }}">
-                        <i class="bi bi-person-badge"></i> Data Dokter
-                    </a>
-                </li>
+    {{-- KHUSUS ADMIN --}}
+    @if(auth()->user()->role === 'admin')
+        <li>
+            <a href="{{ route('dokter.index') }}"
+               class="{{ request()->routeIs('dokter.*') ? 'active' : '' }}">
+                <i class="bi bi-person-badge"></i> Data Dokter
+            </a>
+        </li>
 
-                <li>
-                    <a href="{{ route('poli.index') }}"
-                       class="{{ request()->routeIs('poli.*') ? 'active' : '' }}">
-                        <i class="bi bi-buildings"></i> Data Poli
-                    </a>
-                </li>
-            @endif
+        <li>
+            <a href="{{ route('poli.index') }}"
+               class="{{ request()->routeIs('poli.*') ? 'active' : '' }}">
+                <i class="bi bi-buildings"></i> Data Poli
+            </a>
+        </li>
+    @endif
 
-            {{-- SEMUA ROLE YANG SUDAH LOGIN --}}
-            <li>
-                <a href="{{ route('jadwal.index') }}"
-                   class="{{ request()->routeIs('jadwal.*') ? 'active' : '' }}">
-                    <i class="bi bi-calendar3"></i> Jadwal Dokter
-                </a>
-            </li>
+    {{-- SEMUA ROLE --}}
+    <li>
+        <a href="{{ route('jadwal.index') }}"
+           class="{{ request()->routeIs('jadwal.*') ? 'active' : '' }}">
+            <i class="bi bi-calendar3"></i> Jadwal Dokter
+        </a>
+    </li>
 
-        </ul>
+</ul>
     </aside>
 
     {{-- AREA UTAMA --}}

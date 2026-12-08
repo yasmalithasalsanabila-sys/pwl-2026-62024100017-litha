@@ -23,4 +23,9 @@ class Registration extends Model
     {
         return $this->belongsTo(Doctor::class);
     }
+
+    public function queue()
+    {
+        return $this->hasOne(Queue::class);
+    }
 }
