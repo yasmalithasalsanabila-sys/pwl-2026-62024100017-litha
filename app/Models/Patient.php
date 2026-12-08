@@ -16,6 +16,7 @@ class Patient extends Model
         'birth_date',
         'address',
         'phone',
+        'photo',
     ];
 
     public function registrations()

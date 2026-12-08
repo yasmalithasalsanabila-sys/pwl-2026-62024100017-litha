@@ -67,6 +67,15 @@
         </li>
     @endif
 
+    {{-- LAPORAN: ADMIN DAN PETUGAS PENDAFTARAN --}}
+    @if(in_array(auth()->user()->role, ['admin', 'registration']))
+        <li>
+            <a href="{{ route('laporan.index') }}"
+               class="{{ request()->routeIs('laporan.*') ? 'active' : '' }}">
+                <i class="bi bi-file-earmark-bar-graph"></i> Laporan
+            </a>
+        </li>
+    @endif
     {{-- SEMUA ROLE --}}
     <li>
         <a href="{{ route('jadwal.index') }}"

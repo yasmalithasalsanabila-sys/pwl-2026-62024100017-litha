@@ -1,48 +1,37 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Patient;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PatientController extends Controller
 {
-    /**
-     * Menampilkan daftar pasien dengan pencarian,
-     * filter, sorting, dan pagination.
-     */
     public function index(Request $request)
     {
         $query = Patient::query();
 
-        // Pencarian berdasarkan nama atau nomor rekam medis
         if ($request->filled('search')) {
             $search = $request->search;
 
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                    ->orWhere(
-                        'medical_record_number',
-                        'like',
-                        "%{$search}%"
-                    );
+                    ->orWhere('medical_record_number', 'like', "%{$search}%");
             });
         }
 
-        // Filter berdasarkan jenis kelamin
         if (in_array($request->gender, ['L', 'P'], true)) {
             $query->where('gender', $request->gender);
         }
 
-        // Sorting
         $allowedSorts = ['name', 'created_at'];
 
         $sort = in_array($request->sort, $allowedSorts, true)
             ? $request->sort
             : 'name';
 
-        $direction = $request->direction === 'desc'
-            ? 'desc'
-            : 'asc';
+        $direction = $request->direction === 'desc' ? 'desc' : 'asc';
 
         $patients = $query
             ->orderBy($sort, $direction)
@@ -52,17 +41,11 @@ class PatientController extends Controller
         return view('pasien.index', compact('patients'));
     }
 
-    /**
-     * Menampilkan form tambah pasien.
-     */
     public function create()
     {
         return view('pasien.create');
     }
 
-    /**
-     * Menyimpan data pasien baru.
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -72,7 +55,13 @@ class PatientController extends Controller
             'birth_date' => 'required|date',
             'address' => 'nullable|string',
             'phone' => 'nullable|string|max:20',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
+
+        if ($request->hasFile('photo')) {
+            $validated['photo'] = $request->file('photo')
+                ->store('patients', 'public');
+        }
 
         Patient::create($validated);
 
@@ -81,25 +70,16 @@ class PatientController extends Controller
             ->with('success', 'Data pasien berhasil ditambahkan.');
     }
 
-    /**
-     * Menampilkan detail pasien.
-     */
     public function show(Patient $pasien)
     {
         return redirect()->route('pasien.edit', $pasien->id);
     }
 
-    /**
-     * Menampilkan form edit pasien.
-     */
     public function edit(Patient $pasien)
     {
         return view('pasien.edit', compact('pasien'));
     }
 
-    /**
-     * Memperbarui data pasien.
-     */
     public function update(Request $request, Patient $pasien)
     {
         $validated = $request->validate([
@@ -109,21 +89,49 @@ class PatientController extends Controller
             'birth_date' => 'required|date',
             'address' => 'nullable|string',
             'phone' => 'nullable|string|max:20',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        $pasien->update($validated);
+        $oldPhoto = $pasien->photo;
+        $newPhoto = null;
+
+        if ($request->hasFile('photo')) {
+            $newPhoto = $request->file('photo')
+                ->store('patients', 'public');
+
+            $validated['photo'] = $newPhoto;
+        }
+
+        try {
+            $pasien->update($validated);
+        } catch (\Throwable $e) {
+            if ($newPhoto) {
+                Storage::disk('public')->delete($newPhoto);
+            }
+
+            throw $e;
+        }
+
+        if ($newPhoto && $oldPhoto) {
+            Storage::disk('public')->delete($oldPhoto);
+        }
 
         return redirect()
             ->route('pasien.index')
             ->with('success', 'Data pasien berhasil diperbarui.');
     }
 
-    /**
-     * Menghapus data pasien.
-     */
     public function destroy(Patient $pasien)
     {
+        $oldPhoto = $pasien->photo;
+
+        // Hapus data terlebih dahulu agar file tidak hilang
+        // jika penghapusan database gagal karena relasi.
         $pasien->delete();
+
+        if ($oldPhoto) {
+            Storage::disk('public')->delete($oldPhoto);
+        }
 
         return redirect()
             ->route('pasien.index')

@@ -8,6 +8,7 @@ use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\PoliController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\ReportController;
 
 // LOGIN
 Route::get('/login', [LoginController::class, 'create'])
@@ -75,5 +76,11 @@ Route::middleware('auth')->group(function () {
             ->except(['show']);
 
         Route::resource('poli', PoliController::class);
+    });
+
+// LAPORAN: ADMIN DAN PETUGAS PENDAFTARAN
+    Route::middleware('role:admin,registration')->group(function () {
+        Route::get('/laporan', [ReportController::class, 'index'])
+            ->name('laporan.index');
     });
 });
