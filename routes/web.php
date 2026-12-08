@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\DoctorController;
@@ -8,22 +9,51 @@ use App\Http\Controllers\PoliController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\RegistrationController;
 
-Route::get('/pendaftaran', [RegistrationController::class, 'index'])
-    ->name('pendaftaran.index');
+// ================= LOGIN & LOGOUT =================
+
+Route::get('/login', [LoginController::class, 'create'])
+    ->name('login');
+
+Route::post('/login', [LoginController::class, 'store'])
+    ->name('login.store');
+
+Route::post('/logout', [LoginController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('logout');
+
+// ================= HALAMAN UTAMA =================
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('login');
 });
 
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+// ================= ROUTE TERPROTEKSI =================
 
-Route::resource('pasien', PatientController::class);
+Route::middleware('auth')->group(function () {
 
-Route::resource('dokter', DoctorController::class)
-    ->parameters(['dokter' => 'doctor'])
-    ->except(['show']);
+    // Dashboard
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard');
 
-Route::resource('poli', PoliController::class);
+    // Data Pasien
+    Route::resource('pasien', PatientController::class);
 
-Route::get('/jadwal', [ScheduleController::class, 'index'])->name('jadwal.index');
-Route::get('/jadwal/{hari}', [ScheduleController::class, 'show']);
+    // Data Dokter
+    Route::resource('dokter', DoctorController::class)
+        ->parameters(['dokter' => 'doctor'])
+        ->except(['show']);
+
+    // Data Poli
+    Route::resource('poli', PoliController::class);
+
+    // Pendaftaran
+    Route::get('/pendaftaran', [RegistrationController::class, 'index'])
+        ->name('pendaftaran.index');
+
+    // Jadwal Dokter
+    Route::get('/jadwal', [ScheduleController::class, 'index'])
+        ->name('jadwal.index');
+
+    Route::get('/jadwal/{hari}', [ScheduleController::class, 'show']);
+
+});

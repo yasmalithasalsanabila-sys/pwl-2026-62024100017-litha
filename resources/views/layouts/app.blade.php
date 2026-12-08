@@ -68,9 +68,18 @@
             </button>
 
             <div class="topbar-user">
-                <span class="avatar">PK</span>
-                <span>Praktikum Klinik</span>
-            </div>
+    @auth
+        <span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+        <span>{{ auth()->user()->name }}</span>
+
+        <form method="POST" action="{{ route('logout') }}" class="ms-3">
+            @csrf
+            <button type="submit" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </button>
+        </form>
+    @endauth
+</div>
         </header>
 
         <main class="app-content">

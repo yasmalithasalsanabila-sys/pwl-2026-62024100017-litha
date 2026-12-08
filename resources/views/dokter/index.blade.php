@@ -1,157 +1,18 @@
 @extends('layouts.app')
 @section('title', 'Data Dokter')
 @section('content')
-    <h1>Data Dokter</h1>
-
-    @if (session('success'))
-        <p style="color: green;">
-            {{ session('success') }}
-        </p>
-    @endif
-
-    <p>Jumlah dokter: {{ $doctors->total() }}</p>
-
-    <p>
-        <a href="{{ route('dokter.create') }}">+ Tambah Dokter</a>
-    </p>
-
-    {{-- Form pencarian dan filter --}}
-    <form action="{{ route('dokter.index') }}" method="GET">
-
-        <input
-            type="text"
-            name="search"
-            placeholder="Cari nama atau kode dokter..."
-            value="{{ request('search') }}"
-        >
-
-        <select name="poli_id">
-            <option value="">Semua Poli</option>
-
-            @foreach ($polis as $poli)
-                <option
-                    value="{{ $poli->id }}"
-                    @selected(request('poli_id') == $poli->id)
-                >
-                    {{ $poli->name }}
-                </option>
-            @endforeach
-        </select>
-
-        <select name="status">
-            <option value="">Semua Status</option>
-            <option value="1" @selected(request('status') === '1')>
-                Aktif
-            </option>
-            <option value="0" @selected(request('status') === '0')>
-                Tidak Aktif
-            </option>
-        </select>
-
-        <select name="sort">
-            <option value="name" @selected(request('sort', 'name') === 'name')>
-                Nama Dokter
-            </option>
-            <option value="doctor_code" @selected(request('sort') === 'doctor_code')>
-                Kode Dokter
-            </option>
-            <option value="created_at" @selected(request('sort') === 'created_at')>
-                Tanggal Input
-            </option>
-        </select>
-
-        <select name="direction">
-            <option value="asc" @selected(request('direction', 'asc') === 'asc')>
-                A-Z / Terlama
-            </option>
-            <option value="desc" @selected(request('direction') === 'desc')>
-                Z-A / Terbaru
-            </option>
-        </select>
-
-        <button type="submit">Terapkan</button>
-
-        <a href="{{ route('dokter.index') }}">Reset</a>
-    </form>
-
-    <br>
-
-    <div style="overflow-x: auto;">
-        <table border="1" cellpadding="8" cellspacing="0" width="100%">
-            <thead>
-                <tr>
-                    <th>No.</th>
-                    <th>Kode Dokter</th>
-                    <th>Nama</th>
-                    <th>Spesialisasi</th>
-                    <th>Poli</th>
-                    <th>Telepon</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @forelse ($doctors as $doctor)
-                    <tr>
-                        <td>
-                            {{ $doctors->firstItem() + $loop->index }}
-                        </td>
-
-                        <td>{{ $doctor->doctor_code }}</td>
-
-                        <td>{{ $doctor->name }}</td>
-
-                        <td>{{ $doctor->specialization }}</td>
-
-                        <td>{{ $doctor->poli?->name ?? '-' }}</td>
-
-                        <td>{{ $doctor->phone ?? '-' }}</td>
-
-                        <td>
-                            @if ($doctor->is_active)
-                                Aktif
-                            @else
-                                Tidak Aktif
-                            @endif
-                        </td>
-
-                        <td>
-                            <a href="{{ route('dokter.edit', $doctor) }}">
-                                Edit
-                            </a>
-
-                            <form
-                                action="{{ route('dokter.destroy', $doctor) }}"
-                                method="POST"
-                                style="display: inline;"
-                            >
-                                @csrf
-                                @method('DELETE')
-
-                                <button
-                                    type="submit"
-                                    onclick="return confirm('Yakin ingin menghapus dokter ini?')"
-                                >
-                                    Hapus
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="8" align="center">
-                            Data dokter tidak ditemukan.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-
-    <br>
-
-    {{-- Pagination --}}
-    {{ $doctors->links() }}
-
+<div class="page-heading"><div><h1>Data Dokter</h1><p class="page-subtitle">Kelola informasi dokter dan spesialisasi klinik</p></div><a href="{{ route('dokter.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Tambah Dokter</a></div>
+@if (session('success'))<div class="alert alert-success alert-dismissible fade show" role="alert"><i class="bi bi-check-circle me-2"></i>{{ session('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>@endif
+<form action="{{ route('dokter.index') }}" method="GET" class="card filter-card"><div class="card-body"><div class="row g-3 align-items-end">
+<div class="col-xl-3 col-md-6"><label class="form-label">Pencarian</label><input type="text" name="search" class="form-control" placeholder="Nama / kode dokter" value="{{ request('search') }}"></div>
+<div class="col-xl-2 col-md-6"><label class="form-label">Poli</label><select name="poli_id" class="form-select"><option value="">Semua Poli</option>@foreach($polis as $poli)<option value="{{ $poli->id }}" @selected(request('poli_id')==$poli->id)>{{ $poli->name }}</option>@endforeach</select></div>
+<div class="col-xl-2 col-md-6"><label class="form-label">Status</label><select name="status" class="form-select"><option value="">Semua Status</option><option value="1" @selected(request('status')==='1')>Aktif</option><option value="0" @selected(request('status')==='0')>Tidak Aktif</option></select></div>
+<div class="col-xl-2 col-md-6"><label class="form-label">Urutkan</label><select name="sort" class="form-select"><option value="name" @selected(request('sort','name')==='name')>Nama Dokter</option><option value="doctor_code" @selected(request('sort')==='doctor_code')>Kode Dokter</option><option value="created_at" @selected(request('sort')==='created_at')>Tanggal Input</option></select></div>
+<div class="col-xl-1 col-md-6"><label class="form-label">Arah</label><select name="direction" class="form-select"><option value="asc" @selected(request('direction','asc')==='asc')>A-Z</option><option value="desc" @selected(request('direction')==='desc')>Z-A</option></select></div>
+<div class="col-xl-2 col-md-6 d-flex gap-2"><button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search me-1"></i> Cari</button><a href="{{ route('dokter.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise"></i></a></div>
+</div></div></form>
+<div class="card table-card"><div class="card-header d-flex justify-content-between align-items-center"><span><i class="bi bi-table me-2 text-primary"></i>Daftar Dokter</span><small class="text-secondary fw-normal">Total {{ $doctors->total() }} dokter</small></div><div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>No.</th><th>Kode</th><th>Nama Dokter</th><th>Spesialisasi</th><th>Poli</th><th>Telepon</th><th>Status</th><th class="text-center">Aksi</th></tr></thead><tbody>
+@forelse($doctors as $doctor)<tr><td>{{ $doctors->firstItem()+$loop->index }}</td><td class="fw-semibold">{{ $doctor->doctor_code }}</td><td class="fw-semibold">{{ $doctor->name }}</td><td>{{ $doctor->specialization }}</td><td>{{ $doctor->poli?->name ?? '-' }}</td><td>{{ $doctor->phone ?? '-' }}</td><td>@if($doctor->is_active)<span class="status-badge">Aktif</span>@else<span class="status-badge inactive">Tidak Aktif</span>@endif</td><td class="text-center"><a href="{{ route('dokter.edit',$doctor) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-square"></i> Edit</a> <form action="{{ route('dokter.destroy',$doctor) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus dokter ini?')">@csrf @method('DELETE')<button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Hapus</button></form></td></tr>
+@empty<tr><td colspan="8" class="text-center py-5 text-secondary"><i class="bi bi-inbox fs-2 d-block mb-2"></i>Data dokter tidak ditemukan.</td></tr>@endforelse
+</tbody></table></div><div class="card-body py-2">{{ $doctors->appends(request()->query())->links('pagination::bootstrap-5') }}</div></div>
 @endsection

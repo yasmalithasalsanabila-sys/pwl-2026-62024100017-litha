@@ -24,4 +24,8 @@ class Doctor extends Model
     {
         return $this->hasMany(Registration::class);
     }
+    public function schedules()
+{
+    return $this->hasMany(DoctorSchedule::class);
+}
 }

@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="container">
-    <h1 class="mb-3">Data Poli</h1>
+    <div class="page-heading"><div><h1>Data Poli</h1><p class="page-subtitle">Kelola daftar poli dan status layanan klinik</p></div><a href="{{ route('poli.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Tambah Poli</a></div>
 
     @if (session('success'))
         <div class="alert alert-success">
@@ -12,10 +12,8 @@
         </div>
     @endif
 
-    <a href="{{ route('poli.create') }}" class="btn btn-primary mb-3">+ Tambah Poli</a>
-
-    <table class="table table-bordered table-striped align-middle">
-        <thead class="table-success">
+    <div class="card table-card"><div class="card-header"><i class="bi bi-hospital me-2 text-primary"></i>Daftar Poli</div><div class="table-responsive"><table class="table table-hover align-middle">
+        <thead>
             <tr>
                 <th>No.</th>
                 <th>Kode</th>
@@ -59,6 +57,6 @@
                 </tr>
             @endforelse
         </tbody>
-    </table>
+    </table></div></div>
 </div>
 @endsection

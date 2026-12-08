@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="container">
-    <h1 class="mb-3">Data Pendaftaran</h1>
+    <div class="page-heading"><div><h1>Data Pendaftaran</h1><p class="page-subtitle">Pantau kunjungan dan status pendaftaran pasien</p></div></div>
 
     @if (session('success'))
         <div class="alert alert-success">
@@ -72,8 +72,8 @@
     <p class="text-muted">Menampilkan {{ $registrations->count() }} dari {{ $registrations->total() }} data.</p>
 
     <div class="table-responsive">
-        <table class="table table-bordered table-striped align-middle">
-            <thead class="table-success">
+        <div class="card table-card"><div class="card-header"><i class="bi bi-clipboard-check me-2 text-primary"></i>Daftar Pendaftaran</div><div class="table-responsive"><table class="table table-hover align-middle">
+            <thead>
                 <tr>
                     <th>No</th>
                     <th>Tanggal</th>
@@ -103,8 +103,8 @@
                 @endforelse
             </tbody>
         </table>
-    </div>
+    </div></div>
 
-    {{ $registrations->links('pagination::bootstrap-5') }}
+    <div class="card-body px-0">{{ $registrations->appends(request()->query())->links('pagination::bootstrap-5') }}</div>
 </div>
 @endsection
